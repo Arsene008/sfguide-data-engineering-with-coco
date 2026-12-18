@@ -35,14 +35,48 @@ jobs:
           EOF
           chmod 600 ~/.snowflake/connections.toml
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dbt
+        run: pip install dbt-snowflake
+
+      - name: Configure dbt profile
+        run: |
+          mkdir -p ~/.dbt
+          cat > ~/.dbt/profiles.yml <<'EOF'
+          coco_de_guide:
+            target: dev
+            outputs:
+              dev:
+                type: snowflake
+                account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+                user: "{{ env_var('SNOWFLAKE_USER') }}"
+                password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+                role: DEMO_ROLE
+                database: DEMO_DB
+                warehouse: DEMO_WH
+                schema: TPCH_TRANSFORMED
+                threads: 4
+          EOF
+
       - name: Install CoCo CLI
         run: |
           curl -LsS https://ai.snowflake.com/static/cc-scripts/install.sh | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Run dbt-review agent
+        env:
+          # Read by dbt through env_var() in profiles.yml
+          SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+          SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
+          SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_PASSWORD }}
         run: |
+          # --print denies tool calls unless pre-approved, so allow the tools the agent needs
           cortex --print "Use the dbt-review agent to review the changes in this PR" \
+            --allowed-tools "bash,read,grep,glob,task" \
             > review.md 2>/dev/null || true
 
       - name: Post review as PR comment
