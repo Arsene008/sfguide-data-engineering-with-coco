@@ -10,4 +10,3 @@ SELECT
 FROM {{ source('tpch', 'customer') }} c
 LEFT JOIN {{ source('tpch', 'nation') }} n ON c.c_nationkey = n.n_nationkey
 LEFT JOIN {{ source('tpch', 'region') }} r ON n.n_regionkey = r.r_regionkey
-
