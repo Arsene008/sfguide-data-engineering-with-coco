@@ -13,3 +13,4 @@ SELECT
 FROM {{ source('tpch', 'orders') }} o
 LEFT JOIN {{ source('tpch', 'lineitem') }} l ON o.o_orderkey = l.l_orderkey
 GROUP BY 1, 2, 3, 4, 5, 6
+
