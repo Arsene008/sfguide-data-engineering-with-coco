@@ -1,0 +1,12 @@
+{
+  "name": "coco-de-guide",
+  "version": "1.0.0",
+  "description": "dbt data engineering conventions and workflows for the TPCH_SF1 project",
+  "author": {
+    "name": "Arshdeep Kainth",
+    "email": "kaintharsh9@gmail.com"
+  },
+  "skills": "./skills",
+  "agents": "./agents",
+  "hooks": "./hooks/hooks.json"
+}
